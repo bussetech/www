@@ -1,174 +1,74 @@
 ---
-layout: home
-title: where the gnomes work
-signup_rail: false # inline capture below is the homepage's single signup surface
-description: "The studio portal: every project, every gnome, and the latest across the studio's sites."
-show_posts: false
+layout: null
 ---
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Bussetech Software Studio",
-  "legalName": "Eszett, LLC",
-  "url": "{{ '/' | absolute_url }}",
-  "description": "A one-operator software studio whose workforce is a fleet of governed AI agents, run entirely through a Git hosting platform. Every agent run is journaled in a cost ledger, every change is a pull request, and every claim is checkable by git log.",
-  "knowsAbout": ["agentic AI operations", "AI agent governance", "repo-native operations", "open datasets"],
-  "subjectOf": { "@type": "TechArticle", "name": "Repo-Native Agent Operations", "url": "{{ '/whitepaper/' | absolute_url }}" }
-}
-</script>
-{%- assign registry = site.data.studio.registry -%}
-{%- assign studio_status = site.data.studio.status -%}
-{%- assign feed = site.data.studio.feed -%}
-{%- assign editorial = site.data.editorial -%}
-{%- assign studies = site.data.studio.case_studies.studies -%}
-
-{%- comment -%}
-  The premise, front-loaded (positioning T2/T5 — the ratified one-liner bank,
-  docs/gtm/positioning-theses.md; wording restyled by STYLE-01 per
-  docs/gtm/style.md, premise unchanged). Autonomy language is #99-gated:
-  nothing here claims unattended self-sufficiency; the proof tiles and the
-  case study carry the scoped claims with their receipts.
-{%- endcomment -%}
-{% include hero.html
-   title="One human. A workforce of gnomes. A receipt for every run."
-   lede="The Bussetech Software Studio is a one-operator software studio whose workforce is governed AI agents. Gnomes propose; one human approves. Every run is journaled, every change is a pull request, and every claim on this site cites the record behind it — public where the repo is, by number where it isn't."
-   primary_label="How it works" primary_url="/how-it-works/"
-   secondary_label="Read the whitepaper" secondary_url="/whitepaper/" %}
-
-{%- comment -%}
-  Proof tiles (EPIC3-07): every figure resolves from live studio state at
-  build time (scripts/build_data.py) — never from copy. A tile whose figure
-  can't be fetched is omitted, not faked.
-{%- endcomment -%}
-{%- if studio_status.tiles and studio_status.tiles.size > 0 %}
-<section aria-label="Live studio figures">
-  <div class="grid grid--3">
-    {%- for t in studio_status.tiles -%}
-    {% include stat-tile.html value=t.value label=t.label detail=t.detail href=t.href link_label=t.link_label %}
-    {%- endfor -%}
-  </div>
-</section>
-{%- endif %}
-
-<section aria-label="Studio status">
-  {%- comment -%}
-    Public status strip carries only NON-red-capable transparency (STEERCO
-    2026-07-10, ADR-0047): the studio's active workforce, its run volume, and
-    its subscriber count — figures that inform without broadcasting
-    un-contextualized "bad news". Red-capable operational health (chain-test
-    heartbeat, UAT, sims, the red-alert rollup, and the budget-breach cost
-    chip) lives on the authenticated client-portal status page, for an audience
-    onboarded on the system's nuances.
-  {%- endcomment -%}
-  <p>
-    {% include status-chip.html status=studio_status.gnomes.status label=studio_status.gnomes.label %}
-    {%- if studio_status.runs %}
-    {% include status-chip.html status=studio_status.runs.status label=studio_status.runs.label %}
-    {%- endif %}
-    {%- if studio_status.subscribers %}
-    {% include status-chip.html status=studio_status.subscribers.status label=studio_status.subscribers.label %}
-    {%- endif %}
-  </p>
-  {%- if studio_status.as_of %}
-  <p class="attribution">Every chip derives from studio state at build — as of {{ studio_status.as_of }}.</p>
-  {%- endif %}
-</section>
-
-{%- if editorial.week_note and editorial.week_note != "" %}
-<section aria-label="This week in the studio">
-  {% include callout.html label="This week in the studio" body=editorial.week_note %}
-</section>
-{%- endif %}
-
-{%- comment -%}
-  The work lead (EPIC3-06 → 07): the case-study rail's top entries plus the
-  studio's own words about its claim discipline. The rail derives from
-  platform docs/case-studies/rail.yml — adding a study needs zero edits here.
-{%- endcomment -%}
-{%- if studies and studies.size > 0 %}
-<section aria-label="Case studies">
-  <h2>The work, on the record</h2>
-  <blockquote>
-    <p>The studio doesn't promise transparency — building this way, it can't
-    not provide it.</p>
-  </blockquote>
-  <div class="grid grid--2">
-    {%- for s in studies limit: 2 -%}
-    {% include case-study-card.html study=s %}
-    {%- endfor -%}
-  </div>
-  <p><a class="btn btn--ghost" href="{{ '/work/' | relative_url }}">All case studies</a></p>
-</section>
-{%- endif %}
-
-<section aria-label="Projects">
-  <h2>Projects</h2>
-  {%- comment -%} Archived projects live in /projects/'s archive section, not here. {%- endcomment -%}
-  {%- assign listed = registry.repos | where: "listed", true | where_exp: "p", "p.lifecycle != 'archived'" -%}
-  {%- if listed.size > 0 -%}
-  {%- assign featured = nil -%}
-  {%- if editorial.featured and editorial.featured != "" -%}
-  {%- assign featured = listed | where: "name", editorial.featured | first -%}
-  {%- endif -%}
-  {%- if featured %}
-  <div class="grid grid--2">
-    {% include project-card.html project=featured %}
-    <div class="prose">
-      <p class="eyebrow">Featured</p>
-      {%- if editorial.featured_note and editorial.featured_note != "" -%}
-      <p>{{ editorial.featured_note }}</p>
-      {%- endif -%}
-    </div>
-  </div>
-  {%- endif %}
-  <div class="grid grid--3">
-    {%- for p in listed -%}
-    {%- unless featured and p.name == featured.name -%}
-    {% include project-card.html project=p %}
-    {%- endunless -%}
-    {%- endfor -%}
-  </div>
-  <p><a class="btn btn--ghost" href="{{ '/projects/' | relative_url }}">All projects</a></p>
-  {%- else -%}
-  <p>No projects listed yet.</p>
-  {%- endif -%}
-</section>
-
-{%- comment -%}
-  Studio news: the portal's own posts (whitepaper releases, standups, the
-  weekly cost notes — the spend tile's receipt trail). Rendered here instead
-  of the home layout's auto strip (show_posts: false) so the two feeds carry
-  distinct names.
-{%- endcomment -%}
-{%- if site.posts and site.posts.size > 0 %}
-<section class="feed" id="studio-news" aria-label="Studio news">
-  <h2>Studio news</h2>
-  {%- for post in site.posts limit: 5 -%}
-  {% include feed-item.html item=post %}
-  {%- endfor -%}
-  <p><a class="btn btn--ghost" href="{{ '/news/' | relative_url }}">All studio news</a></p>
-</section>
-{%- endif %}
-
-<section class="feed" aria-label="Latest across the studio">
-  <h2>Latest across the studio</h2>
-  {%- if feed.items.size > 0 -%}
-  {%- for item in feed.items limit: 10 -%}
-  {% include feed-item.html item=item %}
-  {%- endfor -%}
-  {%- else -%}
-  <p>Nothing aggregated yet — project sites publish <code>/feed.json</code> and their updates appear here.</p>
-  {%- endif -%}
-</section>
-
-{%- comment -%}
-  Email capture (platform EPIC3-03, #98; copy: gn_gtm_copywriter variant 1 via
-  _config.yml). The guard keeps the include unresolved on any site that has
-  not opted in.
-{%- endcomment -%}
-{%- if site.studio.signup.enabled %}
-<section aria-label="Get studio updates">
-  {% include signup.html placement="www-home" %}
-</section>
-{%- endif %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f1ec">
+  <title>bussetech</title>
+  <meta name="description" content="Bussetech">
+  <link rel="canonical" href="{{ '/' | absolute_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="bussetech">
+  <meta property="og:url" content="{{ '/' | absolute_url }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 0 44 44' stroke='%231d2021' stroke-width='2' fill='%23fbfaf7'%3E%3Cpath d='M3 12V31L20 41V21ZM20 21V41L37 31V12Z'/%3E%3Cpath fill='%23a4dded' d='M3 12 20 3 37 12 20 21Z'/%3E%3C/svg%3E">
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("/assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; padding: 24px; color: #1d2021; font-family: "IBM Plex Sans", system-ui, sans-serif; font-weight: 600;
+      background: #f2f1ec linear-gradient(#a4dded55 1px, transparent 1px) 50% 0 / 40px 40px; background-image: linear-gradient(#a4dded55 1px, transparent 1px), linear-gradient(90deg, #a4dded55 1px, transparent 1px); }
+    main { display: grid; place-content: center; justify-items: center; gap: clamp(24px, 5vh, 48px); }
+    svg { display: block; width: min(80vw, 520px, 72vh); height: auto; }
+    h1 { font-size: clamp(44px, 9vw, 84px); line-height: 1; letter-spacing: -0.035em; }
+    footer { text-align: center; font-size: 13px; color: #565c5f; }
+  </style>
+  {% include analytics.html %}
+</head>
+<body>
+  <main>
+    <svg viewBox="-206 -105.6 412.1 312.6" role="img" aria-label="A small city of blocks, drawn in ink with a dot on every corner" fill="#fbfaf7" stroke="#1d2021" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <style>.d { stroke-width: 5; }</style>
+      <path d="M-26 -49 0 -34 0 0 -26 -15ZM0 -34 26 -49 26 -15 0 0Z"/><path fill="#1b7f9f" d="M0 -64 26 -49 0 -34 -26 -49Z"/><path class="d" d="M0 -64h0M26 -49h0M0 -34h0M-26 -49h0M26 -15h0M0 0h0M-26 -15h0"/>
+      <path d="M8.8 -14.9 34.8 0.1 34.8 20.1 8.8 5.1ZM34.8 0.1 60.8 -14.9 60.8 5.1 34.8 20.1Z"/><path fill="#a4dded" d="M34.8 -29.9 60.8 -14.9 34.8 0.1 8.8 -14.9Z"/><path class="d" d="M34.8 -29.9h0M60.8 -14.9h0M34.8 0.1h0M8.8 -14.9h0M60.8 5.1h0M34.8 20.1h0M8.8 5.1h0"/>
+      <path d="M-60.8 -16.9 -34.8 -1.9 -34.8 20.1 -60.8 5.1ZM-34.8 -1.9 -8.8 -16.9 -8.8 5.1 -34.8 20.1Z"/><path fill="#a4dded" d="M-34.8 -31.9 -8.8 -16.9 -34.8 -1.9 -60.8 -16.9Z"/><path class="d" d="M-34.8 -31.9h0M-8.8 -16.9h0M-34.8 -1.9h0M-60.8 -16.9h0M-8.8 5.1h0M-34.8 20.1h0M-60.8 5.1h0"/>
+      <path d="M43.6 -32.8 69.6 -17.8 69.6 40.2 43.6 25.2ZM69.6 -17.8 95.6 -32.8 95.6 25.2 69.6 40.2Z"/><path fill="#a4dded" d="M69.6 -47.8 95.6 -32.8 69.6 -17.8 43.6 -32.8Z"/><path class="d" d="M69.6 -47.8h0M95.6 -32.8h0M69.6 -17.8h0M43.6 -32.8h0M95.6 25.2h0M69.6 40.2h0M43.6 25.2h0"/>
+      <path d="M-26 -66.8 0 -51.8 0 40.2 -26 25.2ZM0 -51.8 26 -66.8 26 25.2 0 40.2Z"/><path fill="#a4dded" d="M0 -81.8 26 -66.8 0 -51.8 -26 -66.8Z"/><path class="d" d="M0 -81.8h0M26 -66.8h0M0 -51.8h0M-26 -66.8h0M26 25.2h0M0 40.2h0M-26 25.2h0"/>
+      <path d="M-95.6 -22.8 -69.6 -7.8 -69.6 40.2 -95.6 25.2ZM-69.6 -7.8 -43.6 -22.8 -43.6 25.2 -69.6 40.2Z"/><path fill="#a4dded" d="M-69.6 -37.8 -43.6 -22.8 -69.6 -7.8 -95.6 -22.8Z"/><path class="d" d="M-69.6 -37.8h0M-43.6 -22.8h0M-69.6 -7.8h0M-95.6 -22.8h0M-43.6 25.2h0M-69.6 40.2h0M-95.6 25.2h0"/>
+      <path d="M78.5 19.3 104.4 34.3 104.4 60.3 78.5 45.3ZM104.4 34.3 130.4 19.3 130.4 45.3 104.4 60.3Z"/><path fill="#a4dded" d="M104.4 4.3 130.4 19.3 104.4 34.3 78.5 19.3Z"/><path class="d" d="M104.4 4.3h0M130.4 19.3h0M104.4 34.3h0M78.5 19.3h0M130.4 45.3h0M104.4 60.3h0M78.5 45.3h0"/>
+      <path d="M8.8 5.3 34.8 20.3 34.8 60.3 8.8 45.3ZM34.8 20.3 60.8 5.3 60.8 45.3 34.8 60.3Z"/><path fill="#a4dded" d="M34.8 -9.7 60.8 5.3 34.8 20.3 8.8 5.3Z"/><path class="d" d="M34.8 -9.7h0M60.8 5.3h0M34.8 20.3h0M8.8 5.3h0M60.8 45.3h0M34.8 60.3h0M8.8 45.3h0"/>
+      <path d="M-60.8 15.3 -34.8 30.3 -34.8 60.3 -60.8 45.3ZM-34.8 30.3 -8.8 15.3 -8.8 45.3 -34.8 60.3Z"/><path fill="#a4dded" d="M-34.8 0.3 -8.8 15.3 -34.8 30.3 -60.8 15.3Z"/><path class="d" d="M-34.8 0.3h0M-8.8 15.3h0M-34.8 30.3h0M-60.8 15.3h0M-8.8 45.3h0M-34.8 60.3h0M-60.8 45.3h0"/>
+      <path d="M-130.4 27.3 -104.4 42.3 -104.4 60.3 -130.4 45.3ZM-104.4 42.3 -78.5 27.3 -78.5 45.3 -104.4 60.3Z"/><path fill="#a4dded" d="M-104.4 12.3 -78.5 27.3 -104.4 42.3 -130.4 27.3Z"/><path class="d" d="M-104.4 12.3h0M-78.5 27.3h0M-104.4 42.3h0M-130.4 27.3h0M-78.5 45.3h0M-104.4 60.3h0M-130.4 45.3h0"/>
+      <path d="M113.3 49.4 139.3 64.4 139.3 80.4 113.3 65.4ZM139.3 64.4 165.2 49.4 165.2 65.4 139.3 80.4Z"/><path fill="#a4dded" d="M139.3 34.4 165.2 49.4 139.3 64.4 113.3 49.4Z"/><path class="d" d="M139.3 34.4h0M165.2 49.4h0M139.3 64.4h0M113.3 49.4h0M165.2 65.4h0M139.3 80.4h0M113.3 65.4h0"/>
+      <path d="M43.6 -54.6 69.6 -39.6 69.6 80.4 43.6 65.4ZM69.6 -39.6 95.6 -54.6 95.6 65.4 69.6 80.4Z"/><path fill="#1b7f9f" d="M69.6 -69.6 95.6 -54.6 69.6 -39.6 43.6 -54.6Z"/><path class="d" d="M69.6 -69.6h0M95.6 -54.6h0M69.6 -39.6h0M43.6 -54.6h0M95.6 65.4h0M69.6 80.4h0M43.6 65.4h0"/>
+      <path d="M-26 -84.6 0 -69.6 0 80.4 -26 65.4ZM0 -69.6 26 -84.6 26 65.4 0 80.4Z"/><path fill="#a4dded" d="M0 -99.6 26 -84.6 0 -69.6 -26 -84.6Z"/><path class="d" d="M0 -99.6h0M26 -84.6h0M0 -69.6h0M-26 -84.6h0M26 65.4h0M0 80.4h0M-26 65.4h0"/>
+      <path d="M-95.6 -8.6 -69.6 6.4 -69.6 80.4 -95.6 65.4ZM-69.6 6.4 -43.6 -8.6 -43.6 65.4 -69.6 80.4Z"/><path fill="#a4dded" d="M-69.6 -23.6 -43.6 -8.6 -69.6 6.4 -95.6 -8.6Z"/><path class="d" d="M-69.6 -23.6h0M-43.6 -8.6h0M-69.6 6.4h0M-95.6 -8.6h0M-43.6 65.4h0M-69.6 80.4h0M-95.6 65.4h0"/>
+      <path d="M-165.2 37.4 -139.3 52.4 -139.3 80.4 -165.2 65.4ZM-139.3 52.4 -113.3 37.4 -113.3 65.4 -139.3 80.4Z"/><path fill="#a4dded" d="M-139.3 22.4 -113.3 37.4 -139.3 52.4 -165.2 37.4Z"/><path class="d" d="M-139.3 22.4h0M-113.3 37.4h0M-139.3 52.4h0M-165.2 37.4h0M-113.3 65.4h0M-139.3 80.4h0M-165.2 65.4h0"/>
+      <path d="M148.1 55.5 174.1 70.5 174.1 100.5 148.1 85.5ZM174.1 70.5 200 55.5 200 85.5 174.1 100.5Z"/><path fill="#a4dded" d="M174.1 40.5 200 55.5 174.1 70.5 148.1 55.5Z"/><path class="d" d="M174.1 40.5h0M200 55.5h0M174.1 70.5h0M148.1 55.5h0M200 85.5h0M174.1 100.5h0M148.1 85.5h0"/>
+      <path d="M78.5 57.5 104.4 72.5 104.4 100.5 78.5 85.5ZM104.4 72.5 130.4 57.5 130.4 85.5 104.4 100.5Z"/><path fill="#a4dded" d="M104.4 42.5 130.4 57.5 104.4 72.5 78.5 57.5Z"/><path class="d" d="M104.4 42.5h0M130.4 57.5h0M104.4 72.5h0M78.5 57.5h0M130.4 85.5h0M104.4 100.5h0M78.5 85.5h0"/>
+      <path d="M8.8 21.5 34.8 36.5 34.8 100.5 8.8 85.5ZM34.8 36.5 60.8 21.5 60.8 85.5 34.8 100.5Z"/><path fill="#a4dded" d="M34.8 6.5 60.8 21.5 34.8 36.5 8.8 21.5Z"/><path class="d" d="M34.8 6.5h0M60.8 21.5h0M34.8 36.5h0M8.8 21.5h0M60.8 85.5h0M34.8 100.5h0M8.8 85.5h0"/>
+      <path d="M-60.8 49.5 -34.8 64.5 -34.8 100.5 -60.8 85.5ZM-34.8 64.5 -8.8 49.5 -8.8 85.5 -34.8 100.5Z"/><path fill="#1b7f9f" d="M-34.8 34.5 -8.8 49.5 -34.8 64.5 -60.8 49.5Z"/><path class="d" d="M-34.8 34.5h0M-8.8 49.5h0M-34.8 64.5h0M-60.8 49.5h0M-8.8 85.5h0M-34.8 100.5h0M-60.8 85.5h0"/>
+      <path d="M-130.4 65.5 -104.4 80.5 -104.4 100.5 -130.4 85.5ZM-104.4 80.5 -78.5 65.5 -78.5 85.5 -104.4 100.5Z"/><path fill="#a4dded" d="M-104.4 50.5 -78.5 65.5 -104.4 80.5 -130.4 65.5Z"/><path class="d" d="M-104.4 50.5h0M-78.5 65.5h0M-104.4 80.5h0M-130.4 65.5h0M-78.5 85.5h0M-104.4 100.5h0M-130.4 85.5h0"/>
+      <path d="M-200 71.5 -174.1 86.5 -174.1 100.5 -200 85.5ZM-174.1 86.5 -148.1 71.5 -148.1 85.5 -174.1 100.5Z"/><path fill="#a4dded" d="M-174.1 56.5 -148.1 71.5 -174.1 86.5 -200 71.5Z"/><path class="d" d="M-174.1 56.5h0M-148.1 71.5h0M-174.1 86.5h0M-200 71.5h0M-148.1 85.5h0M-174.1 100.5h0M-200 85.5h0"/>
+      <path d="M113.3 87.6 139.3 102.6 139.3 120.6 113.3 105.6ZM139.3 102.6 165.2 87.6 165.2 105.6 139.3 120.6Z"/><path fill="#a4dded" d="M139.3 72.6 165.2 87.6 139.3 102.6 113.3 87.6Z"/><path class="d" d="M139.3 72.6h0M165.2 87.6h0M139.3 102.6h0M113.3 87.6h0M165.2 105.6h0M139.3 120.6h0M113.3 105.6h0"/>
+      <path d="M43.6 21.6 69.6 36.6 69.6 120.6 43.6 105.6ZM69.6 36.6 95.6 21.6 95.6 105.6 69.6 120.6Z"/><path fill="#a4dded" d="M69.6 6.6 95.6 21.6 69.6 36.6 43.6 21.6Z"/><path class="d" d="M69.6 6.6h0M95.6 21.6h0M69.6 36.6h0M43.6 21.6h0M95.6 105.6h0M69.6 120.6h0M43.6 105.6h0"/>
+      <path d="M-26 1.6 0 16.6 0 120.6 -26 105.6ZM0 16.6 26 1.6 26 105.6 0 120.6Z"/><path fill="#a4dded" d="M0 -13.4 26 1.6 0 16.6 -26 1.6Z"/><path class="d" d="M0 -13.4h0M26 1.6h0M0 16.6h0M-26 1.6h0M26 105.6h0M0 120.6h0M-26 105.6h0"/>
+      <path d="M-95.6 43.6 -69.6 58.6 -69.6 120.6 -95.6 105.6ZM-69.6 58.6 -43.6 43.6 -43.6 105.6 -69.6 120.6Z"/><path fill="#a4dded" d="M-69.6 28.6 -43.6 43.6 -69.6 58.6 -95.6 43.6Z"/><path class="d" d="M-69.6 28.6h0M-43.6 43.6h0M-69.6 58.6h0M-95.6 43.6h0M-43.6 105.6h0M-69.6 120.6h0M-95.6 105.6h0"/>
+      <path d="M-165.2 69.6 -139.3 84.6 -139.3 120.6 -165.2 105.6ZM-139.3 84.6 -113.3 69.6 -113.3 105.6 -139.3 120.6Z"/><path fill="#1b7f9f" d="M-139.3 54.6 -113.3 69.6 -139.3 84.6 -165.2 69.6Z"/><path class="d" d="M-139.3 54.6h0M-113.3 69.6h0M-139.3 84.6h0M-165.2 69.6h0M-113.3 105.6h0M-139.3 120.6h0M-165.2 105.6h0"/>
+      <path d="M78.5 101.7 104.4 116.7 104.4 140.7 78.5 125.7ZM104.4 116.7 130.4 101.7 130.4 125.7 104.4 140.7Z"/><path fill="#a4dded" d="M104.4 86.7 130.4 101.7 104.4 116.7 78.5 101.7Z"/><path class="d" d="M104.4 86.7h0M130.4 101.7h0M104.4 116.7h0M78.5 101.7h0M130.4 125.7h0M104.4 140.7h0M78.5 125.7h0"/>
+      <path d="M8.8 95.7 34.8 110.7 34.8 140.7 8.8 125.7ZM34.8 110.7 60.8 95.7 60.8 125.7 34.8 140.7Z"/><path fill="#a4dded" d="M34.8 80.7 60.8 95.7 34.8 110.7 8.8 95.7Z"/><path class="d" d="M34.8 80.7h0M60.8 95.7h0M34.8 110.7h0M8.8 95.7h0M60.8 125.7h0M34.8 140.7h0M8.8 125.7h0"/>
+      <path d="M-60.8 101.7 -34.8 116.7 -34.8 140.7 -60.8 125.7ZM-34.8 116.7 -8.8 101.7 -8.8 125.7 -34.8 140.7Z"/><path fill="#a4dded" d="M-34.8 86.7 -8.8 101.7 -34.8 116.7 -60.8 101.7Z"/><path class="d" d="M-34.8 86.7h0M-8.8 101.7h0M-34.8 116.7h0M-60.8 101.7h0M-8.8 125.7h0M-34.8 140.7h0M-60.8 125.7h0"/>
+      <path d="M-130.4 107.7 -104.4 122.7 -104.4 140.7 -130.4 125.7ZM-104.4 122.7 -78.5 107.7 -78.5 125.7 -104.4 140.7Z"/><path fill="#a4dded" d="M-104.4 92.7 -78.5 107.7 -104.4 122.7 -130.4 107.7Z"/><path class="d" d="M-104.4 92.7h0M-78.5 107.7h0M-104.4 122.7h0M-130.4 107.7h0M-78.5 125.7h0M-104.4 140.7h0M-130.4 125.7h0"/>
+      <path d="M43.6 93.8 69.6 108.8 69.6 160.8 43.6 145.8ZM69.6 108.8 95.6 93.8 95.6 145.8 69.6 160.8Z"/><path fill="#a4dded" d="M69.6 78.8 95.6 93.8 69.6 108.8 43.6 93.8Z"/><path class="d" d="M69.6 78.8h0M95.6 93.8h0M69.6 108.8h0M43.6 93.8h0M95.6 145.8h0M69.6 160.8h0M43.6 145.8h0"/>
+      <path d="M-26 101.8 0 116.8 0 160.8 -26 145.8ZM0 116.8 26 101.8 26 145.8 0 160.8Z"/><path fill="#a4dded" d="M0 86.8 26 101.8 0 116.8 -26 101.8Z"/><path class="d" d="M0 86.8h0M26 101.8h0M0 116.8h0M-26 101.8h0M26 145.8h0M0 160.8h0M-26 145.8h0"/>
+      <path d="M-95.6 115.8 -69.6 130.8 -69.6 160.8 -95.6 145.8ZM-69.6 130.8 -43.6 115.8 -43.6 145.8 -69.6 160.8Z"/><path fill="#a4dded" d="M-69.6 100.8 -43.6 115.8 -69.6 130.8 -95.6 115.8Z"/><path class="d" d="M-69.6 100.8h0M-43.6 115.8h0M-69.6 130.8h0M-95.6 115.8h0M-43.6 145.8h0M-69.6 160.8h0M-95.6 145.8h0"/>
+      <path d="M8.8 149.9 34.8 164.9 34.8 180.9 8.8 165.9ZM34.8 164.9 60.8 149.9 60.8 165.9 34.8 180.9Z"/><path fill="#1b7f9f" d="M34.8 134.9 60.8 149.9 34.8 164.9 8.8 149.9Z"/><path class="d" d="M34.8 134.9h0M60.8 149.9h0M34.8 164.9h0M8.8 149.9h0M60.8 165.9h0M34.8 180.9h0M8.8 165.9h0"/>
+      <path d="M-60.8 149.9 -34.8 164.9 -34.8 180.9 -60.8 165.9ZM-34.8 164.9 -8.8 149.9 -8.8 165.9 -34.8 180.9Z"/><path fill="#a4dded" d="M-34.8 134.9 -8.8 149.9 -34.8 164.9 -60.8 149.9Z"/><path class="d" d="M-34.8 134.9h0M-8.8 149.9h0M-34.8 164.9h0M-60.8 149.9h0M-8.8 165.9h0M-34.8 180.9h0M-60.8 165.9h0"/>
+      <path d="M-26 164 0 179 0 201 -26 186ZM0 179 26 164 26 186 0 201Z"/><path fill="#a4dded" d="M0 149 26 164 0 179 -26 164Z"/><path class="d" d="M0 149h0M26 164h0M0 179h0M-26 164h0M26 186h0M0 201h0M-26 186h0"/>
+    </svg>
+    <h1 class="logotype">bussetech</h1>
+  </main>
+  <footer>{{ site.studio.legal.copyright }}</footer>
+</body>
+</html>
