@@ -22,7 +22,9 @@ layout: null
     main { display: grid; place-content: center; justify-items: center; gap: clamp(24px, 5vh, 48px); }
     svg { display: block; width: min(80vw, 520px, 72vh); height: auto; }
     h1 { font-size: clamp(44px, 9vw, 84px); line-height: 1; letter-spacing: -0.035em; }
-    footer { text-align: center; font-size: 13px; color: #565c5f; }
+    footer { text-align: center; font-size: 15px; color: #565c5f; }
+    footer a { display: inline-block; padding: 12px 8px; color: #0b6580; text-underline-offset: 3px; }
+    footer a:focus-visible { outline: 3px solid #0b6580; }
   </style>
   {% include analytics.html %}
 </head>
@@ -69,6 +71,6 @@ layout: null
     </svg>
     <h1 class="logotype">bussetech</h1>
   </main>
-  <footer>{{ site.studio.legal.copyright }}</footer>
+  <footer>© 2026 Chris Busse <a href="https://www.linkedin.com/in/chrisbusse/">LinkedIn</a></footer>
 </body>
 </html>
