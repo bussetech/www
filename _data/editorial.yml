@@ -11,6 +11,6 @@
 #   updated         ISO date of the last editorial pass
 
 featured: "kdc"
-featured_note: "KDC is the studio's flagship dataset — US data center projects tracked from announcements, permits, and construction as an open, source-cited record. It launched with 33 project-sites across seven states, a filterable status-coloured map with per-record locator pages, and a case study documenting how the dataset is built and kept current — a ledger entry for every run, every change a reviewed pull request. It is now in an unattended-reliability soak, with a re-verdict on how much of it runs without a hand on the wheel booked for 2026-07-19."
-week_note: "Four new projects joined the studio this week: menowise, an evidence-cited menopause and midlife health aggregator with its first entries live; backpacks, an aggregator for technical and boutique carry with 21 packs sourced; Lemonade Stand, a mobile take on the classic business game; and GenMURK, a clean-room multiplayer text world building in public. KDC also shipped a filterable map, its seed dataset of 33 project-sites, and a case study on how it's built and kept current. The studio grew from two live sites to six, each one sourced and reviewed before it ships."
-updated: "2026-07-12"
+featured_note: "KDC is the studio's flagship dataset — US data center projects tracked from announcements, permits, and construction as an open, source-cited record. It launched with 33 project-sites across seven states, a filterable status-coloured map with per-record locator pages, and a case study documenting how the dataset is built and kept current — a ledger entry for every run, every change a reviewed pull request."
+week_note: "No new project launches or feed updates in the past week. The studio's live sites remain kdc, menowise, backpacks, lemonade Stand, GenMURK, and Canonical Castles, alongside the portal itself; crm-demo is still planned."
+updated: "2026-12-29"
